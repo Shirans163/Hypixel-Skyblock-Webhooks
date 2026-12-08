@@ -12,7 +12,7 @@ export interface UsersTable {
 export interface SubsTable {
     user_id: string,
     dark_auction: Generated<boolean>,
-    jacobs_contest_festival: Generated<boolean>,
+    jacobs_farming_contest: Generated<boolean>,
     jerry_workshop: Generated<boolean>,
     jerry_season: Generated<boolean>,
     new_year: Generated<boolean>,
@@ -41,7 +41,7 @@ export async function up(db: Kysely<Database>): Promise<void> {
         .ifNotExists()
         .addColumn('user_id', 'bigint', (col) => col.notNull().unique().references('users.id').onDelete('restrict'))
         .addColumn('dark_auction', 'boolean', (col) => col.defaultTo(false).notNull())
-        .addColumn('jacobs_contest_festival', 'boolean', (col) => col.defaultTo(false).notNull())
+        .addColumn('jacobs_farming_contest', 'boolean', (col) => col.defaultTo(false).notNull())
         .addColumn('jerry_workshop', 'boolean', (col) => col.defaultTo(false).notNull())
         .addColumn('jerry_season', 'boolean', (col) => col.defaultTo(false).notNull())
         .addColumn('new_year', 'boolean', (col) => col.defaultTo(false).notNull())
