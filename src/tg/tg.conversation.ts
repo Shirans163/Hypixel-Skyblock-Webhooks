@@ -32,13 +32,19 @@ export async function fullCreateUserConversation( conversation: Conversation<MyC
         const answer = await conversation.waitFor('message:text')
 
         if ( answer.message.text.toLowerCase() === 'yes' ) {
-            const key = await conversation.external(() => fullCreateUser(undefined, userId, endpoint.message.text))
-            if (key !== undefined) {
-                await ctx.reply(`Your key: ${key}`)
-            } else {
+            try {
+                const key = await conversation.external(() => fullCreateUser(undefined, userId, endpoint.message.text))
+
+                if (key !== undefined) {
+                    await ctx.reply(`Your key: ${key}`)
+                } else {
+                    await ctx.reply('Something went wrong. Please try again later.')
+                };
+            } catch {
                 await ctx.reply('Something went wrong. Please try again later.')
+            } finally {
+                break;
             };
-            break;
         };
     };
 };
