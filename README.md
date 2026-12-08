@@ -1,6 +1,6 @@
 # Hypixel SkyBlock Webhooks
 
-A webhook service that sends notifications about scheduled Hypixel SkyBlock events to your own HTTP endpoints.
+A webhook service that sends notifications about scheduled Hypixel SkyBlock events to your own HTTPS endpoints.
 
 Subscribe to the events you're interested in and receive notifications automatically — no need to constantly check the game.
 
