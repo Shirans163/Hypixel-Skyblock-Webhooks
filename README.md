@@ -4,6 +4,8 @@ A webhook service that sends notifications about scheduled Hypixel SkyBlock even
 
 Subscribe to the events you're interested in and receive notifications automatically — no need to constantly check the game.
 
+Telegram bot for obtaining keys: @hypixel_skyblock_webhooks_bot
+
 ## Project Status
 
 <badge>Experimental · In Development</badge>

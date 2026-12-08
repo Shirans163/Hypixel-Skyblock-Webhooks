@@ -7,7 +7,7 @@ import type { MyContext } from "./tg.main.ts";
 
 const SBEventsList: InlineKeyboardButton[][] = [
     ['Dark Auction', 'button-dark_auction'],
-    ['Jacob\'s Contest Festival', 'button-jacobs_contest_festival'], 
+    ['Jacob\'s Farming Contest', 'button-jacobs_farming_contest'], 
     ['Jerry Workshop', 'button-jerry_workshop'], 
     ['Jerry Season', 'button-jerry_season'], 
     ['New Year', 'button-new_year'], 
