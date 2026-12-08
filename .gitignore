@@ -1,0 +1,8 @@
+.env
+.envrc
+flake.lock
+flake.nix
+dump.rdb
+.direnv/
+.pgdata/
+node_modules/
