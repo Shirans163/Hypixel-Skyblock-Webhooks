@@ -114,6 +114,7 @@ DB_PORT=5432
 DB_USER=your_user
 DB_PASSWORD=your_password
 DB_DATABASE=your_database
+BLOCKED_IPS=0.0.0.0
 ```
 
 Add any other required configuration variables before starting the application.
