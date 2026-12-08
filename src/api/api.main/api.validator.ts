@@ -21,6 +21,17 @@ export async function sendWebhook(urlString: string, payload: Record<string, unk
     const addresses = await resolvePublicHost(url.hostname);
     const selectedAddress = addresses[0];
 
+    const blockedIpsRaw: string = String(process.env.BLOCKED_IPS)
+
+    if (blockedIpsRaw && blockedIpsRaw.length > 0) {
+        const blockedIps = blockedIpsRaw.split(',')
+        for (let ip of blockedIps) {
+            if (ip === selectedAddress?.address) {
+                throw new EndpointIpWebhookError
+            };
+        };
+    };
+
     const agent = new https.Agent({
         keepAlive: false,
 
