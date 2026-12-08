@@ -131,7 +131,3 @@ Replace the command above with the actual production start command if your proje
 - Check webhook timestamps to prevent replay attacks.
 - Process event IDs idempotently to avoid duplicate actions.
 - Use HTTPS for webhook endpoints.
-
-## License
-
-MIT
