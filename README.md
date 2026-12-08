@@ -4,6 +4,21 @@ A webhook service that sends notifications about scheduled Hypixel SkyBlock even
 
 Subscribe to the events you're interested in and receive notifications automatically — no need to constantly check the game.
 
+## Project Status
+
+<badge>Experimental · In Development</badge>
+
+This project is currently under active development. Its API, features, and internal architecture may change without notice.
+
+The current version focuses on scheduled SkyBlock event notifications. Future plans include:
+
+- Support for unique events triggered by specific conditions.
+- More flexible event subscriptions.
+- Exploring polling- and push-based event detection.
+- Additional API capabilities and integrations.
+
+Some planned features may take a while to implement. Contributions, suggestions, and feedback are welcome.
+
 ## Features
 
 - **Automated notifications** — receive notifications about scheduled SkyBlock events.
