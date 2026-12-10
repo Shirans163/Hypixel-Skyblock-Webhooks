@@ -1,4 +1,4 @@
-import cron from 'node-cron';
+import cron, { type ScheduledTask } from 'node-cron';
 import { readUsers } from '../../db/db.repository.ts';
 import { triggerWebhook } from '../api.main/api.webhooks.ts';
 import type { SBEvents } from '../../types.ts';
@@ -6,11 +6,11 @@ import type { SBEvents } from '../../types.ts';
 // Requests for all webhooks are sent 5 minutes before the event starts.
 // If a request is not delivered, 4 more delivery attempts will be made with an exponentially increasing delay between requests (starting at 10 seconds).
 
-const SBUNIXSTART = 1560275700000;
+const SB_UNIX_START = 1560275700000;
 
-const SBYEAR = 446400000;
-const SBMONTH = 37200000;
-const SBDAY = 1200000;
+const SB_YEAR = 446400000;
+const SB_MONTH = 37200000;
+const SB_DAY = 1200000;
 
 // The day and month indices are shifted down by 1. This object stores not the dates of the events themselves, but the dates one day prior, for notification purposes.
 
@@ -24,132 +24,79 @@ const uniqueEvents = {
 
 // Helper functions for working with SkyBlock time and sending requests to BullMQ
 
-async function createWebHooks(body: Record<string, string>, targetEvent: SBEvents, date: {'year': number, 'month': number, 'day': number}): Promise<void> {
+async function createWebHooks(body: Record<string, string>, targetEvent: SBEvents, date: SBDate): Promise<void> {
     const users = await readUsers(undefined, targetEvent);
 
-    for (let user of users) {
+    for (const user of users) {
         const eventId = `${targetEvent}:${date.year}:${date.month}:${date.day}:${user.id}`;
 
         await triggerWebhook(user.endpoint, body, user.user_token, eventId)
     };
 };
 
-function currentDayAndMonth(time: number): {'year': number, 'month': number, 'day': number} {
-    const currentYear = Math.floor(time / SBYEAR);
-    const currentMonth = Math.floor(time / SBMONTH) % 12;
-    const currentDay = Math.floor(time / SBDAY) % 31;
+class SBDate {
+    readonly year: number
+    readonly month: number
+    readonly day: number
 
-    return {'year': currentYear, 'month': currentMonth, 'day': currentDay}
+    constructor(timestamp: number = Date.now()) {
+        const time = timestamp - SB_UNIX_START;
+        this.year = Math.floor(time / SB_YEAR);
+        this.month = Math.floor(time / SB_MONTH) % 12;
+        this.day = Math.floor(time / SB_DAY) % 31;
+    };
+};
+
+class SkyblockEventCron {
+    private cron?: ScheduledTask;
+
+    public createEventCron(cronSchedule: string, type: string, eventIdName: SBEvents, message: string): SkyblockEventCron {
+        if ( !cron.validate(cronSchedule) ) throw new Error('incorrect cron schedule')
+
+        const task = cron.schedule(cronSchedule, async () => {
+            const date: SBDate = new SBDate();
+
+            await createWebHooks({
+                'type': type,
+                'eventId': `${eventIdName}:${date.year}:${date.month}:${date.day}`,
+                'message': message
+            }, eventIdName, date);
+        }, {
+            timezone: 'UTC',
+            noOverlap: true,
+        });
+
+        this.cron = task
+        return this
+    };
+
+    public stopEventCron(): SkyblockEventCron {
+        if ( this.cron === undefined ) throw new Error('event cron not created')
+        this.cron.stop
+        return this
+    };
+
+    public startEventCron(): SkyblockEventCron {
+        if ( this.cron === undefined ) throw new Error('event cron not created')
+        this.cron.start
+        return this
+    };
 };
 
 // every hour event
 
-export const darkAuc = cron.schedule('50 * * * *', async () => {
-    const time = new Date().getTime() - SBUNIXSTART;
-    const date = currentDayAndMonth(time) 
+export const darkAuc: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'DARK_AUCTION', 'dark_auction', 'A Dark Auction is starting soon!');
 
-    await createWebHooks({
-        'type': 'DARK_AUCTION',
-        'eventId': `dark_auction:${date.year}:${date.month}:${date.day}`,
-        'message': 'A Dark Auction is starting soon!'
-    }, 'dark_auction', date);
-}, {
-    timezone: 'UTC',
-    noOverlap: true
-});
-
-export const jacobCont = cron.schedule('10 * * * *', async () => {
-    const time = new Date().getTime() - SBUNIXSTART;
-    const date = currentDayAndMonth(time)
-
-    await createWebHooks({
-        'type': 'JACOBS_CONTEST',
-        'eventId': `jacobs_contest:${date.year}:${date.month}:${date.day}`,
-        'message': 'A Jacob\'s Farming Contest is starting soon!'
-    }, 'jacobs_farming_contest', date);
-}, {
-    timezone: 'UTC',
-    noOverlap: true
-});
+export const jacobCont: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'JACOBS_CONTEST', 'jacobs_farming_contest', 'A Jacob\'s Farming Contest is starting soon!');
 
 // special event
 
-export const jerryWorkshop = cron.schedule('30 * * * *', async () => {
-    const time = new Date().getTime() - SBUNIXSTART;
-    const date = currentDayAndMonth(time);
+export const jerryWorkshop: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'JERRYS_WORKSHOP', 'jerry_workshop', 'Jerry\'s Workshop is opening soon!');
 
-    if ( date.month === uniqueEvents.jerryW.month && date.day === uniqueEvents.jerryW.day ) {
-        await createWebHooks({
-            'type': 'JERRYS_WORKSHOP',
-            'eventId': `jerrys_workshop:${date.year}:${date.month}:${date.day}`,
-            'message': 'Jerry\'s Workshop is opening soon!'
-        }, 'jerry_workshop', date);
-    };
-}, {
-    timezone: 'UTC',
-    noOverlap: true
-});
+export const jerrySeason: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'JERRY_SEASON', 'jerry_season', 'A Season of Jerry is starting soon!');
 
-export const jerrySeason = cron.schedule('10 * * * *', async () => {
-    const time = new Date().getTime() - SBUNIXSTART;
-    const date = currentDayAndMonth(time);
+export const newYear: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'NEW_YEAR', 'new_year', 'A New Year\'s Celebration is starting soon!');
 
-    if ( date.month === uniqueEvents.jerryS.month && date.day === uniqueEvents.jerryS.day ) {
-        await createWebHooks({
-            'type': 'JERRY_SEASON',
-            'eventId': `jerry_season:${date.year}:${date.month}:${date.day}`,
-            'message': 'A Season of Jerry is starting soon!'
-        }, 'jerry_season', date);
-    };
-}, {
-    timezone: 'UTC',
-    noOverlap: true
-});
+export const spookyFest: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'SPOOKY', 'spooky', 'A Spooky Festival is starting soon!');
 
-export const newYear = cron.schedule('50 * * * *', async () => {
-    const time = new Date().getTime() - SBUNIXSTART;
-    const date = currentDayAndMonth(time);
-
-    if ( date.month === uniqueEvents.newYear.month && date.day === uniqueEvents.newYear.day ) {
-        await createWebHooks({
-            'type': 'NEW_YEAR',
-            'eventId': `new_year:${date.year}:${date.month}:${date.day}`,
-            'message': 'A New Year\'s Celebration is starting soon!'
-        }, 'new_year', date);
-    };
-}, {
-    timezone: 'UTC',
-    noOverlap: true
-});
-
-export const spookyFest = cron.schedule('30 * * * *', async () => {
-    const time = new Date().getTime() - SBUNIXSTART;
-    const date = currentDayAndMonth(time);
-
-    if ( date.month === uniqueEvents.spooky.month && date.day === uniqueEvents.spooky.day ) {
-        await createWebHooks({
-            'type': 'SPOOKY',
-            'eventId': `spooky:${date.year}:${date.month}:${date.day}`,
-            'message': 'A Spooky Festival is starting soon!'
-        }, 'spooky', date);
-    };
-}, {
-    timezone: 'UTC',
-    noOverlap: true
-});
-
-export const travZoo = cron.schedule('50 * * * *', async () => {
-    const time = new Date().getTime() - SBUNIXSTART;
-    const date = currentDayAndMonth(time);
-
-    if ( uniqueEvents.zoo.month.includes(date.month) && date.day === uniqueEvents.zoo.day ) {
-        await createWebHooks({
-            'type': 'ZOO',
-            'eventId': `zoo:${date.year}:${date.month}:${date.day}`,
-            'message': 'A Traveling Zoo is starting soon!'
-        }, 'zoo', date);
-    };
-}, {
-    timezone: 'UTC',
-    noOverlap: true
-});
+export const travZoo: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'ZOO', 'zoo', 'A Traveling Zoo is starting soon!');
