@@ -27,7 +27,7 @@ export async function fullCreateUserConversation( conversation: Conversation<MyC
 
         const endpoint = await conversation.waitFor('message:text')
 
-        await ctx.reply(`Your endpoint: ${endpoint.message.text} ? Enter ‘Yes’ to continue`)
+        await ctx.reply(`Your endpoint: ${endpoint.message.text} ? This action is irreversible. Enter ‘Yes’ to continue`)
 
         const answer = await conversation.waitFor('message:text')
 
