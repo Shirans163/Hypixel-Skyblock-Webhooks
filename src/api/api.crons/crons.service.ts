@@ -15,10 +15,10 @@ const SB_DAY = 1200000;
 // The day and month indices are shifted down by 1. This object stores not the dates of the events themselves, but the dates one day prior, for notification purposes.
 
 const uniqueEvents = {
-    jerryW: {month: 0, day: 30},
-    jerryS: {month: 1, day: 22},
-    newYear: {month: 1, day: 27},
-    spooky: {month: 9, day: 27},
+    jerryW: {month: [0], day: 30},
+    jerryS: {month: [1], day: 22},
+    newYear: {month: [1], day: 27},
+    spooky: {month: [9], day: 27},
     zoo: {month: [4, 10], day: 30},
 };
 
@@ -50,17 +50,19 @@ class SBDate {
 class SkyblockEventCron {
     private cron?: ScheduledTask;
 
-    public createEventCron(cronSchedule: string, type: string, eventIdName: SBEvents, message: string): SkyblockEventCron {
+    public createEventCron(cronSchedule: string, type: string, eventIdName: SBEvents, message: string, uniqueEventName?: keyof typeof uniqueEvents): SkyblockEventCron {
         if ( !cron.validate(cronSchedule) ) throw new Error('incorrect cron schedule')
 
         const task = cron.schedule(cronSchedule, async () => {
             const date: SBDate = new SBDate();
 
-            await createWebHooks({
-                'type': type,
-                'eventId': `${eventIdName}:${date.year}:${date.month}:${date.day}`,
-                'message': message
-            }, eventIdName, date);
+            if ( uniqueEventName === undefined || (uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day) ) {
+                await createWebHooks({
+                    'type': type,
+                    'eventId': `${eventIdName}:${date.year}:${date.month}:${date.day}`,
+                    'message': message
+                }, eventIdName, date);
+            };
         }, {
             timezone: 'UTC',
             noOverlap: true,
@@ -91,12 +93,12 @@ export const jacobCont: SkyblockEventCron = new SkyblockEventCron().createEventC
 
 // special event
 
-export const jerryWorkshop: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'JERRYS_WORKSHOP', 'jerry_workshop', 'Jerry\'s Workshop is opening soon!');
+export const jerryWorkshop: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'JERRYS_WORKSHOP', 'jerry_workshop', 'Jerry\'s Workshop is opening soon!', 'jerryW');
 
-export const jerrySeason: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'JERRY_SEASON', 'jerry_season', 'A Season of Jerry is starting soon!');
+export const jerrySeason: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'JERRY_SEASON', 'jerry_season', 'A Season of Jerry is starting soon!', 'jerryS');
 
-export const newYear: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'NEW_YEAR', 'new_year', 'A New Year\'s Celebration is starting soon!');
+export const newYear: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'NEW_YEAR', 'new_year', 'A New Year\'s Celebration is starting soon!', 'newYear');
 
-export const spookyFest: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'SPOOKY', 'spooky', 'A Spooky Festival is starting soon!');
+export const spookyFest: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'SPOOKY', 'spooky', 'A Spooky Festival is starting soon!', 'spooky');
 
-export const travZoo: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'ZOO', 'zoo', 'A Traveling Zoo is starting soon!');
+export const travZoo: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'ZOO', 'zoo', 'A Traveling Zoo is starting soon!', 'zoo');
