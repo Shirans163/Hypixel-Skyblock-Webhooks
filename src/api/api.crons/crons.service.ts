@@ -2,24 +2,28 @@ import cron, { type ScheduledTask } from 'node-cron';
 import { readUsers } from '../../db/db.repository.ts';
 import { triggerWebhook } from '../api.main/api.webhooks.ts';
 import type { SBEvents } from '../../types.ts';
+import { SkyblockGovernment } from '../api.hypixel/hypixel.api.ts';
 
 // Requests for all webhooks are sent 5 minutes before the event starts.
 // If a request is not delivered, 4 more delivery attempts will be made with an exponentially increasing delay between requests (starting at 10 seconds).
 
-const SB_UNIX_START = 1560275700000;
+export const SB_UNIX_START = 1560275700000;
 
-const SB_YEAR = 446400000;
-const SB_MONTH = 37200000;
-const SB_DAY = 1200000;
+export const SB_YEAR = 446400000;
+export const SB_MONTH = 37200000;
+export const SB_DAY = 1200000;
 
 // The day and month indices are shifted down by 1. This object stores not the dates of the events themselves, but the dates one day prior, for notification purposes.
 
+const government = SkyblockGovernment.create();
+
 const uniqueEvents = {
-    jerryW: {month: [0], day: 30},
-    jerryS: {month: [1], day: 22},
-    newYear: {month: [1], day: 27},
-    spooky: {month: [9], day: 27},
-    zoo: {month: [4, 10], day: 30},
+    jerryW: {month: [0], day: 30, mayor: false},
+    jerryS: {month: [1], day: 22, mayor: false},
+    newYear: {month: [1], day: 27, mayor: false},
+    spooky: {month: [9], day: 27, mayor: false},
+    zoo: {month: [4, 10], day: 30, mayor: false},
+    fishing: {month: [...Array(12).keys()], day: 0, mayor: true},
 };
 
 // Helper functions for working with SkyBlock time and sending requests to BullMQ
@@ -34,7 +38,7 @@ async function createWebHooks(body: Record<string, string>, targetEvent: SBEvent
     };
 };
 
-class SBDate {
+export class SBDate {
     readonly year: number
     readonly month: number
     readonly day: number
@@ -47,8 +51,9 @@ class SBDate {
     };
 };
 
-class SkyblockEventCron {
+export class SkyblockEventCron {
     private cron?: ScheduledTask;
+    private government?: SkyblockGovernment;
 
     public createEventCron(cronSchedule: string, type: string, eventIdName: SBEvents, message: string, uniqueEventName?: keyof typeof uniqueEvents): SkyblockEventCron {
         if ( !cron.validate(cronSchedule) ) throw new Error('incorrect cron schedule')
@@ -56,12 +61,30 @@ class SkyblockEventCron {
         const task = cron.schedule(cronSchedule, async () => {
             const date: SBDate = new SBDate();
 
-            if ( uniqueEventName === undefined || (uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day) ) {
-                await createWebHooks({
-                    'type': type,
-                    'eventId': `${eventIdName}:${date.year}:${date.month}:${date.day}`,
-                    'message': message
-                }, eventIdName, date);
+            if (uniqueEventName === undefined || uniqueEvents[uniqueEventName].mayor === false) {
+                if ( uniqueEventName === undefined || (uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day) ) {
+                    await createWebHooks({
+                        'type': type,
+                        'eventId': `${eventIdName}:${date.year}:${date.month}:${date.day}`,
+                        'message': message
+                    }, eventIdName, date);
+                };
+            } else {
+                if (this.government === undefined) {
+                    this.government = await SkyblockGovernment.create();
+                } else {
+                    this.government = await this.government.cachedData();
+                };
+
+                if (this.government.data.mayor.perks.some((x) => x.name === 'Fishing Festival') || (this.government.data.mayor.minister.perk.minister && this.government.data.mayor.minister.perk.name === 'Fishing Festival')) {
+                    if ( uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day ) {
+                        await createWebHooks({
+                            'type': type,
+                            'eventId': `${eventIdName}:${date.year}:${date.month}:${date.day}`,
+                            'message': message
+                        }, eventIdName, date);
+                    };
+                };
             };
         }, {
             timezone: 'UTC',
@@ -85,13 +108,13 @@ class SkyblockEventCron {
     };
 };
 
-// every hour event
+// every hour events
 
 export const darkAuc: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'DARK_AUCTION', 'dark_auction', 'A Dark Auction is starting soon!');
 
 export const jacobCont: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'JACOBS_CONTEST', 'jacobs_farming_contest', 'A Jacob\'s Farming Contest is starting soon!');
 
-// special event
+// special events
 
 export const jerryWorkshop: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'JERRYS_WORKSHOP', 'jerry_workshop', 'Jerry\'s Workshop is opening soon!', 'jerryW');
 
@@ -99,6 +122,14 @@ export const jerrySeason: SkyblockEventCron = new SkyblockEventCron().createEven
 
 export const newYear: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'NEW_YEAR', 'new_year', 'A New Year\'s Celebration is starting soon!', 'newYear');
 
-export const spookyFest: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'SPOOKY', 'spooky', 'A Spooky Festival is starting soon!', 'spooky');
+export const spookyFest: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'SPOOKY_FESTIVAL', 'spooky', 'A Spooky Festival is starting soon!', 'spooky');
 
 export const travZoo: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'ZOO', 'zoo', 'A Traveling Zoo is starting soon!', 'zoo');
+
+// mayor events
+
+export const fishing1: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'FISHING_FESTIVAL', 'fishing', 'A Fishing Festival is starting soon!', 'fishing');
+
+export const fishing2: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'FISHING_FESTIVAL', 'fishing', 'A Fishing Festival is starting soon!', 'fishing');
+
+export const fishing3: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'FISHING_FESTIVAL', 'fishing', 'A Fishing Festival is starting soon!', 'fishing');

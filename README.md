@@ -107,14 +107,13 @@ npm install
 Configure your environment variables:
 
 ```env
-API_HYPIXEL_TOKEN=123
 API_TG_TOKEN=123
 DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_USER=your_user
 DB_PASSWORD=your_password
 DB_DATABASE=your_database
-BLOCKED_IPS=0.0.0.0
+BLOCKED_IPS=0.0.0.0,1.1.1.1
 ```
 
 Add any other required configuration variables before starting the application.

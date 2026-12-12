@@ -11,8 +11,9 @@ const SBEventsList: InlineKeyboardButton[][] = [
     ['Jerry Workshop', 'button-jerry_workshop'], 
     ['Jerry Season', 'button-jerry_season'], 
     ['New Year', 'button-new_year'], 
-    ['Spooky', 'button-spooky'], 
-    ['Zoo', 'button-zoo'], 
+    ['Spooky Festival', 'button-spooky'], 
+    ['Zoo', 'button-zoo'],
+    ['Fishing Festival', 'button-fishing'],
     ['Cancel', 'button-cancel']
 ].map(([text, data]) => [InlineKeyboard.text(text!, data!)]);
 
