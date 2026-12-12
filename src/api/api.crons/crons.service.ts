@@ -18,12 +18,12 @@ export const SB_DAY = 1200000;
 const government = SkyblockGovernment.create();
 
 const uniqueEvents = {
-    jerryW: {month: [0], day: 30, mayor: false},
-    jerryS: {month: [1], day: 22, mayor: false},
-    newYear: {month: [1], day: 27, mayor: false},
-    spooky: {month: [9], day: 27, mayor: false},
-    zoo: {month: [4, 10], day: 30, mayor: false},
-    fishing: {month: [...Array(12).keys()], day: 0, mayor: true},
+    jerryW: {month: [0], day: 30, mayor: false, perkName: null},
+    jerryS: {month: [1], day: 22, mayor: false, perkName: null},
+    newYear: {month: [1], day: 27, mayor: false, perkName: null},
+    spooky: {month: [9], day: 27, mayor: false, perkName: null},
+    zoo: {month: [4, 10], day: 30, mayor: false, perkName: null},
+    fishing: {month: [...Array(12).keys()], day: 0, mayor: true, perkName: 'Fishing Festival'},
 };
 
 // Helper functions for working with SkyBlock time and sending requests to BullMQ
@@ -55,7 +55,7 @@ export class SkyblockEventCron {
     private cron?: ScheduledTask;
     private government?: SkyblockGovernment;
 
-    public createEventCron(cronSchedule: string, type: string, eventIdName: SBEvents, message: string, uniqueEventName?: keyof typeof uniqueEvents): SkyblockEventCron {
+    public createEventCron(cronSchedule: string, type: string, dbEventName: SBEvents, message: string, uniqueEventName?: keyof typeof uniqueEvents): SkyblockEventCron {
         if ( !cron.validate(cronSchedule) ) throw new Error('incorrect cron schedule')
 
         const task = cron.schedule(cronSchedule, async () => {
@@ -65,9 +65,9 @@ export class SkyblockEventCron {
                 if ( uniqueEventName === undefined || (uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day) ) {
                     await createWebHooks({
                         'type': type,
-                        'eventId': `${eventIdName}:${date.year}:${date.month}:${date.day}`,
+                        'eventId': `${dbEventName}:${date.year}:${date.month}:${date.day}`,
                         'message': message
-                    }, eventIdName, date);
+                    }, dbEventName, date);
                 };
             } else {
                 if (this.government === undefined) {
@@ -76,13 +76,13 @@ export class SkyblockEventCron {
                     this.government = await this.government.cachedData();
                 };
 
-                if (this.government.data.mayor.perks.some((x) => x.name === 'Fishing Festival') || (this.government.data.mayor.minister.perk.minister && this.government.data.mayor.minister.perk.name === 'Fishing Festival')) {
+                if (this.government.data.mayor.perks.some((x) => x.name === uniqueEvents[uniqueEventName].perkName) || (this.government.data.mayor.minister.perk.minister && this.government.data.mayor.minister.perk.name === 'Fishing Festival')) {
                     if ( uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day ) {
                         await createWebHooks({
                             'type': type,
-                            'eventId': `${eventIdName}:${date.year}:${date.month}:${date.day}`,
+                            'eventId': `${dbEventName}:${date.year}:${date.month}:${date.day}`,
                             'message': message
-                        }, eventIdName, date);
+                        }, dbEventName, date);
                     };
                 };
             };
