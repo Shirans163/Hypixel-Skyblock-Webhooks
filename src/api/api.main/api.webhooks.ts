@@ -36,11 +36,13 @@ export async function triggerWebhook(url: string, payload: Record<string, unknow
 
 export const worker = new Worker('webhooks', async (job) => {
     const { url, payload, token, eventId } = job.data;
+    console.log(`[WORKER] Processing job ${job.id}`);
 
     try {
         const response = await sendWebhook(url, payload, token, eventId);
 
         if (response.status >= 200 && response.status < 300) {
+            console.log(`[WORKER] Delivered job ${job.id}`);
             return response.data;
         };
     } catch (error) {
@@ -65,4 +67,12 @@ export const worker = new Worker('webhooks', async (job) => {
 }, {
     connection: workerConnection,
     concurrency: 10
+});
+
+worker.on('ready', () => {
+    console.log('[WORKER] Ready');
+});
+
+worker.on('error', (error) => {
+    console.error('[WORKER] Error:', error);
 });

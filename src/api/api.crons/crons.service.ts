@@ -31,6 +31,8 @@ const uniqueEvents = {
 async function createWebHooks(body: Record<string, string>, targetEvent: SBEvents, date: SBDate): Promise<void> {
     const users = await readUsers(undefined, targetEvent);
 
+    console.log(`[CRON] ${targetEvent}: found ${users.length} users`);
+
     for (const user of users) {
         const eventId = `${targetEvent}:${date.year}:${date.month}:${date.day}:${user.id}`;
 
@@ -59,6 +61,7 @@ export class SkyblockEventCron {
         if ( !cron.validate(cronSchedule) ) throw new Error('incorrect cron schedule')
 
         const task = cron.schedule(cronSchedule, async () => {
+            console.log(`[CRON] Executed: ${type}`, new Date().toISOString());
             const date: SBDate = new SBDate();
 
             if (uniqueEventName === undefined || uniqueEvents[uniqueEventName].mayor === false) {
