@@ -19,6 +19,8 @@ export interface SubsTable {
     spooky: Generated<boolean>,
     zoo: Generated<boolean>,
     fishing: Generated<boolean>,
+    extra: Generated<boolean>,
+    stock: Generated<boolean>,
 };
 
 export interface Database {
@@ -49,6 +51,8 @@ export async function up(db: Kysely<Database>): Promise<void> {
         .addColumn('spooky', 'boolean', (col) => col.defaultTo(false).notNull())
         .addColumn('zoo', 'boolean', (col) => col.defaultTo(false).notNull())
         .addColumn('fishing', 'boolean', (col) => col.defaultTo(false).notNull())
+        .addColumn('extra', 'boolean', (col) => col.defaultTo(false).notNull())
+        .addColumn('stock', 'boolean', (col) => col.defaultTo(false).notNull())
         .execute();
 };
 

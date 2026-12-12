@@ -13,9 +13,7 @@ export const SB_YEAR = 446400000;
 export const SB_MONTH = 37200000;
 export const SB_DAY = 1200000;
 
-// The day and month indices are shifted down by 1. This object stores not the dates of the events themselves, but the dates one day prior, for notification purposes.
-
-const government = SkyblockGovernment.create();
+// The day and month indices are shifted down by 1 (0-indexed). This object stores not the dates of the events themselves, but the dates one day prior, for notification purposes.
 
 const uniqueEvents = {
     jerryW: {month: [0], day: 30, perkName: null},
@@ -23,7 +21,9 @@ const uniqueEvents = {
     newYear: {month: [1], day: 27, perkName: null},
     spooky: {month: [9], day: 27, perkName: null},
     zoo: {month: [4, 10], day: 30, perkName: null},
-    fishing: {month: [...Array(12).keys()], day: 0, perkName: 'Fishing Festival'},
+    fishing: {month: [...Array(12).keys()], day: 30, perkName: 'Fishing Festival'},
+    extra: {month: [7], day: 20, perkName: 'Extra Event'},
+    stock: {month: [0, 1, 2, 3, 7, 8, 9, 10, 11], day: 25, perkName: 'Stock Exchange'},
 };
 
 // Helper functions for working with SkyBlock time and sending requests to BullMQ
@@ -36,7 +36,7 @@ async function createWebHooks(body: Record<string, string>, targetEvent: SBEvent
     for (const user of users) {
         const eventId = `${targetEvent}:${date.year}:${date.month}:${date.day}:${user.id}`;
 
-        await triggerWebhook(user.endpoint, body, user.user_token, eventId)
+        await triggerWebhook(user.endpoint, body, user.user_token, eventId);
     };
 };
 
@@ -132,7 +132,13 @@ export const travZoo: SkyblockEventCron = new SkyblockEventCron().createEventCro
 // mayor events
 
 export const fishing1: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'FISHING_FESTIVAL', 'fishing', 'A Fishing Festival is starting soon!', 'fishing');
-
 export const fishing2: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'FISHING_FESTIVAL', 'fishing', 'A Fishing Festival is starting soon!', 'fishing');
-
 export const fishing3: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'FISHING_FESTIVAL', 'fishing', 'A Fishing Festival is starting soon!', 'fishing');
+
+export const extra1: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'EXTRA_EVENT', 'extra', 'A Extra Event is starting soon!', 'extra');
+export const extra2: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'EXTRA_EVENT', 'extra', 'A Extra Event is starting soon!', 'extra');
+export const extra3: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'EXTRA_EVENT', 'extra', 'A Extra Event is starting soon!', 'extra');
+
+export const stock1: SkyblockEventCron = new SkyblockEventCron().createEventCron('10 * * * *', 'STOCK_EXCHANGE', 'stock', 'A Stock Exchange is starting soon!', 'stock');
+export const stock2: SkyblockEventCron = new SkyblockEventCron().createEventCron('30 * * * *', 'STOCK_EXCHANGE', 'stock', 'A Stock Exchange is starting soon!', 'stock');
+export const stock3: SkyblockEventCron = new SkyblockEventCron().createEventCron('50 * * * *', 'STOCK_EXCHANGE', 'stock', 'A Stock Exchange is starting soon!', 'stock');

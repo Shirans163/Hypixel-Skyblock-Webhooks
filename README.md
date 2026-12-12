@@ -42,6 +42,8 @@ Some planned features may take a while to implement. Contributions, suggestions,
 | Spooky Festival | Notifications about the festival |
 | Traveling Zoo | Notifications about the Traveling Zoo |
 | Fishing Festival | Notifications about the Fishing Festival |
+| Extra Event | Notifications about the Extra Event |
+| Stock Exchange | Notifications about the Stock Exchange |
 
 ## How It Works
 
