@@ -41,6 +41,7 @@ Some planned features may take a while to implement. Contributions, suggestions,
 | New Year Celebration | Notifications about the celebration |
 | Spooky Festival | Notifications about the festival |
 | Traveling Zoo | Notifications about the Traveling Zoo |
+| Fishing Festival | Notifications about the Fishing Festival |
 
 ## How It Works
 

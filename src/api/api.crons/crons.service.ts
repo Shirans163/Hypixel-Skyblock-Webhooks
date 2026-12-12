@@ -18,12 +18,12 @@ export const SB_DAY = 1200000;
 const government = SkyblockGovernment.create();
 
 const uniqueEvents = {
-    jerryW: {month: [0], day: 30, mayor: false, perkName: null},
-    jerryS: {month: [1], day: 22, mayor: false, perkName: null},
-    newYear: {month: [1], day: 27, mayor: false, perkName: null},
-    spooky: {month: [9], day: 27, mayor: false, perkName: null},
-    zoo: {month: [4, 10], day: 30, mayor: false, perkName: null},
-    fishing: {month: [...Array(12).keys()], day: 0, mayor: true, perkName: 'Fishing Festival'},
+    jerryW: {month: [0], day: 30, perkName: null},
+    jerryS: {month: [1], day: 22, perkName: null},
+    newYear: {month: [1], day: 27, perkName: null},
+    spooky: {month: [9], day: 27, perkName: null},
+    zoo: {month: [4, 10], day: 30, perkName: null},
+    fishing: {month: [...Array(12).keys()], day: 0, perkName: 'Fishing Festival'},
 };
 
 // Helper functions for working with SkyBlock time and sending requests to BullMQ
@@ -64,7 +64,7 @@ export class SkyblockEventCron {
             console.log(`[CRON] Executed: ${type}`, new Date().toISOString());
             const date: SBDate = new SBDate();
 
-            if (uniqueEventName === undefined || uniqueEvents[uniqueEventName].mayor === false) {
+            if (uniqueEventName === undefined || uniqueEvents[uniqueEventName].perkName === null) {
                 if ( uniqueEventName === undefined || (uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day) ) {
                     await createWebHooks({
                         'type': type,
@@ -79,7 +79,7 @@ export class SkyblockEventCron {
                     this.government = await this.government.cachedData();
                 };
 
-                if (this.government.data.mayor.perks.some((x) => x.name === uniqueEvents[uniqueEventName].perkName) || (this.government.data.mayor.minister.perk.minister && this.government.data.mayor.minister.perk.name === 'Fishing Festival')) {
+                if (this.government.data.mayor.perks.some((x) => x.name === uniqueEvents[uniqueEventName].perkName) || (this.government.data.mayor.minister.perk.minister && this.government.data.mayor.minister.perk.name === uniqueEvents[uniqueEventName].perkName)) {
                     if ( uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day ) {
                         await createWebHooks({
                             'type': type,
