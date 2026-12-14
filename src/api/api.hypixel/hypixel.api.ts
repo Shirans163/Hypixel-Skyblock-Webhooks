@@ -23,8 +23,9 @@ export interface SkyblockGovernmentRawData {
 export class SkyblockGovernment {
     public readonly data: SkyblockGovernmentRawData
     public readonly expiredAt: SBDate
-    public readonly cached: boolean
     private readonly apiEndpoint: string
+    public readonly cached: boolean
+    private static cachedGovernmentData = new Map<string, SkyblockGovernment>();
 
     private constructor(data: SkyblockGovernmentRawData, expiredAt: SBDate, cached: boolean, apiEndpoint: string) {
         this.data = data
@@ -34,13 +35,25 @@ export class SkyblockGovernment {
     };
 
     public static async create(cached: boolean = true, apiEndpoint: string = 'https://api.hypixel.net/v2/resources/skyblock/election'): Promise<SkyblockGovernment> {
+        const existing = SkyblockGovernment.cachedGovernmentData.get(apiEndpoint);
+
+        if (cached && existing?.isFresh()) {
+            return existing;
+        };
+        
         const response = await axios.get<SkyblockGovernmentRawData>(apiEndpoint);
         const currentSBDate: SBDate = new SBDate();
         const expiredSBDate: SBDate = currentSBDate.month > 4 || (currentSBDate.month === 4 && currentSBDate.day >= 26)
             ? {'year': currentSBDate.year + 1, 'month': 4, 'day': 26} 
-            : {'year': currentSBDate.year , 'month': 4, 'day': 26} // This is the date the elections end. (zero-based indexing)
+            : {'year': currentSBDate.year , 'month': 4, 'day': 26} // This is the date the elections end. (0-indexed)
 
-        return new SkyblockGovernment(response.data, expiredSBDate, cached, apiEndpoint);
+        const newData = new SkyblockGovernment(response.data, expiredSBDate, cached, apiEndpoint)
+
+        if (cached) {
+            SkyblockGovernment.cachedGovernmentData.set(apiEndpoint, newData);
+        };
+
+        return newData;
     };
 
     public isFresh(): boolean {
@@ -59,9 +72,15 @@ export class SkyblockGovernment {
         if (!this.cached) throw new Error('cached false');
 
         if (this.isFresh()) {
-            return this
+            return this;
         } else {
-            return await SkyblockGovernment.create(cached, this.apiEndpoint);
+            const existing = SkyblockGovernment.cachedGovernmentData.get(this.apiEndpoint);
+
+            if (existing?.isFresh()) {
+                return existing;
+            } else {
+                return await SkyblockGovernment.create(cached, this.apiEndpoint);
+            };
         };
     };
 };
