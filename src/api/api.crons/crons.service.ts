@@ -45,6 +45,10 @@ export class SBDate {
     public readonly month: number;
     public readonly day: number;
 
+    /**
+     * @default timestamp Date.now()
+     */
+
     constructor(timestamp: number = Date.now()) {
         const time = timestamp - SB_UNIX_START;
         this.year = Math.floor(time / SB_YEAR);
@@ -101,7 +105,7 @@ export class SkyblockEventCron {
             this.cron.set(cronSchedule, task);
         };
 
-        return this
+        return this;
     };
 
     public stopEventCron(): SkyblockEventCron {

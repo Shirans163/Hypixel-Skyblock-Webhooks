@@ -25,7 +25,7 @@ export async function sendWebhook(urlString: string, payload: Record<string, unk
 
     if (blockedIpsRaw && blockedIpsRaw.length > 0) {
         const blockedIps = blockedIpsRaw.split(',')
-        for (let ip of blockedIps) {
+        for (const ip of blockedIps) {
             if (ip === selectedAddress?.address) {
                 throw new EndpointIpWebhookError
             };

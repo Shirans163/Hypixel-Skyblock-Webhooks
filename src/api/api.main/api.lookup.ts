@@ -5,7 +5,6 @@ import ipaddr from 'ipaddr.js';
 export class EndpointIpWebhookError extends Error {}
 
 export async function resolvePublicHost(hostname: string) {
-
     if (isIP(hostname.replace(/^\[|\]$/g, ''))) {
         throw new EndpointIpWebhookError;
     };

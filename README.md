@@ -58,7 +58,7 @@ Some planned features may take a while to implement. Contributions, suggestions,
 ```json
 {
     "type": "DARK_AUCTION",
-    "eventId": "dark_auction:500:3:12",
+    "eventId": "dark_auction:500:3:12:1",
     "message": "A Dark Auction is starting soon!"
 }
 ```

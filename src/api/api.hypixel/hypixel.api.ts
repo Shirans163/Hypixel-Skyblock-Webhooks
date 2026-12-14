@@ -34,6 +34,11 @@ export class SkyblockGovernment {
         this.apiEndpoint = apiEndpoint
     };
 
+    /**
+     * @default cached true
+     * @default apiEndpoint https://api.hypixel.net/v2/resources/skyblock/election
+     */
+
     public static async create(cached: boolean = true, apiEndpoint: string = 'https://api.hypixel.net/v2/resources/skyblock/election'): Promise<SkyblockGovernment> {
         const existing = SkyblockGovernment.cachedGovernmentData.get(apiEndpoint);
 
@@ -67,6 +72,10 @@ export class SkyblockGovernment {
         };
         return currentSBDate.day < this.expiredAt.day;
     };
+
+    /**
+     * @default cached true
+     */
 
     public async cachedData(cached: boolean = true): Promise<SkyblockGovernment> {
         if (!this.cached) throw new Error('cached false');
