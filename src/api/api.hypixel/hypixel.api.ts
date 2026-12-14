@@ -21,10 +21,10 @@ export interface SkyblockGovernmentRawData {
 };
 
 export class SkyblockGovernment {
-    public readonly data: SkyblockGovernmentRawData
-    public readonly expiredAt: SBDate
-    private readonly apiEndpoint: string
-    public readonly cached: boolean
+    public readonly data: SkyblockGovernmentRawData;
+    public readonly expiredAt: SBDate;
+    private readonly apiEndpoint: string;
+    public readonly cached: boolean;
     private static cachedGovernmentData = new Map<string, SkyblockGovernment>();
 
     private constructor(data: SkyblockGovernmentRawData, expiredAt: SBDate, cached: boolean, apiEndpoint: string) {

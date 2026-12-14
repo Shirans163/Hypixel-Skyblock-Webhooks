@@ -41,9 +41,9 @@ async function createWebHooks(body: Record<string, string>, targetEvent: SBEvent
 };
 
 export class SBDate {
-    readonly year: number
-    readonly month: number
-    readonly day: number
+    public readonly year: number;
+    public readonly month: number;
+    public readonly day: number;
 
     constructor(timestamp: number = Date.now()) {
         const time = timestamp - SB_UNIX_START;
@@ -58,6 +58,8 @@ export class SkyblockEventCron {
     private government: SkyblockGovernment | undefined;
 
     public createEventCron(cronSchedules: string[], type: string, dbEventName: SBEvents, message: string, uniqueEventName?: keyof typeof uniqueEvents): SkyblockEventCron {
+        if (cronSchedules.filter((item, index) => cronSchedules.indexOf(item) !== index).length > 0 ) throw new Error('duplicate schedules');
+
         for (const cronSchedule of cronSchedules) {
             if ( !cron.validate(cronSchedule) ) throw new Error('incorrect cron schedule')
 

@@ -6,7 +6,6 @@ import type { SBEvents } from '../types.ts';
 
 export const dbUp = await up(dbPool)
 
-// create user
 export async function createUser(db = dbPool, telegramId: string, endpoint: string): Promise<Selectable<UsersTable>[]> {
     return await db
         .insertInto('users')
@@ -19,7 +18,6 @@ export async function createUser(db = dbPool, telegramId: string, endpoint: stri
         .execute();
 };
 
-// create subs schema
 export async function createSubsSchema(db = dbPool, telegramId: string): Promise<Selectable<SubsTable>[]> {
     return await db
         .insertInto('subs')
@@ -34,7 +32,6 @@ export async function createSubsSchema(db = dbPool, telegramId: string): Promise
         .execute()
 };
 
-// update subs schema
 export async function updateSubsSchema(db = dbPool, targetEvent: SBEvents, telegramId: string): Promise<Selectable<SubsTable>[]> {
     return await db
         .updateTable('subs')
@@ -46,7 +43,6 @@ export async function updateSubsSchema(db = dbPool, targetEvent: SBEvents, teleg
         .execute()
 };
 
-// read users by schemas
 export async function readUsers(db = dbPool, targetEvent: SBEvents): Promise<Selectable<UsersTable>[]> {
     return await db
         .selectFrom('users')
