@@ -1,7 +1,7 @@
 import { Bot, Context, type NextFunction } from 'grammy';
 import { limit } from '@grammyjs/ratelimiter';
 import { conversations, createConversation, type ConversationFlavor, type Conversation } from "@grammyjs/conversations";
-import { fullCreateUserConversation, subsViewConversation } from './tg.conversation.ts';
+import { fullCreateUserConversation, subsViewConversation, verificationConversation } from './tg.conversation.ts';
 
 export type MyContext = ConversationFlavor<Context & { safeUserId: string, safeChatId: string }>;
 
@@ -12,6 +12,7 @@ bot.api.setMyCommands([
     { command: 'getkey', description: 'Get key' },
     { command: 'subs', description: 'Webhook Subscriptions' },
     { command: 'cancel', description: 'Force Quit', },
+    { command: 'verification', description: 'Verification your endpoint'},
 ]);
 
 bot.use(limit({
@@ -39,6 +40,7 @@ bot.use(async (ctx: MyContext, next: NextFunction) => {
 bot.use(conversations());
 bot.use(createConversation(fullCreateUserConversation))
 bot.use(createConversation(subsViewConversation))
+bot.use(createConversation(verificationConversation))
 
 bot.command('cancel', async (ctx) => {
   await ctx.conversation.exitAll();
@@ -46,12 +48,16 @@ bot.command('cancel', async (ctx) => {
 });
 
 bot.command('getkey', async (ctx) => {
-    await ctx.conversation.enter('fullCreateUserConversation')
+    await ctx.conversation.enter('fullCreateUserConversation');
 });
 
 bot.command('subs', async (ctx) => {
-    await ctx.conversation.enter('subsViewConversation')
-})
+    await ctx.conversation.enter('subsViewConversation');
+});
+
+bot.command('verification', async (ctx) => {
+    await ctx.conversation.enter('verificationConversation');
+});
 
 bot.catch((err) => {
     console.error('Bot error', err.error);

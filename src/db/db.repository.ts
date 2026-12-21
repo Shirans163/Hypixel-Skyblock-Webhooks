@@ -6,13 +6,15 @@ import type { SBEvents } from '../types.ts';
 
 export const dbUp = await up(dbPool)
 
-export async function createUser(db = dbPool, telegramId: string, endpoint: string): Promise<Selectable<UsersTable>[]> {
+export async function createUser(db = dbPool, telegramId: string, endpoint: string, rawIpAddress: string, rawIpFamily: number): Promise<Selectable<UsersTable>[]> {
     return await db
         .insertInto('users')
         .values({
             telegram_id: telegramId,
             user_token: crypto.randomBytes(32).toString('hex'),
             endpoint: endpoint,
+            rawIpAddress: rawIpAddress,
+            rawIpFamily: rawIpFamily,
         })
         .returningAll()
         .execute();
@@ -53,17 +55,35 @@ export async function readUsers(db = dbPool, targetEvent: SBEvents): Promise<Sel
             'subs.user_id'
         )
         .where(`subs.${targetEvent}`, '=', true)
+        .where(`users.verif`, '=', true)
         .execute();
+};
+
+export async function readUser(db = dbPool, telegramId: string): Promise<Selectable<UsersTable>[]> {
+    return await db
+        .selectFrom('users')
+        .selectAll('users')
+        .where('telegram_id', '=', telegramId)
+        .execute();
+};
+
+export async function verifUser(db = dbPool, telegramId: string): Promise<Selectable<UsersTable>[]> {
+    return await db
+        .updateTable('users')
+        .set({ verif: true })
+        .where('telegram_id', '=', telegramId)
+        .returningAll('users')
+        .execute()
 };
 
 // -=-=-=-=- TRANSACTIONS -=-=-=-=-
 
-export async function fullCreateUser(db = dbPool, telegramId: string, endpoint: string): Promise<string | undefined> {
+export async function fullCreateUser(db = dbPool, telegramId: string, endpoint: string, rawIpAddress: string, rawIpFamily: number): Promise<string | undefined> {
     return await db.transaction().execute(async (trx) => {
         await sql`SELECT pg_advisory_xact_lock(${telegramId}::bigint)`.execute(trx)
 
         try {
-            const user = await createUser(trx, telegramId, endpoint)
+            const user = await createUser(trx, telegramId, endpoint, rawIpAddress, rawIpFamily)
 
             if (user.length === 0) {
                 throw new Error('Failed to create user');

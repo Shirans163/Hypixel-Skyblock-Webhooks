@@ -25,6 +25,7 @@ export class SkyblockGovernment {
     public readonly expiredAt: SBDate;
     private readonly apiEndpoint: string;
     public readonly cached: boolean;
+    private static pendingRequests = new Map<string, Promise<SkyblockGovernment>>();
     private static cachedGovernmentData = new Map<string, SkyblockGovernment>();
 
     private constructor(data: SkyblockGovernmentRawData, expiredAt: SBDate, cached: boolean, apiEndpoint: string) {
@@ -41,24 +42,37 @@ export class SkyblockGovernment {
 
     public static async create(cached: boolean = true, apiEndpoint: string = 'https://api.hypixel.net/v2/resources/skyblock/election'): Promise<SkyblockGovernment> {
         const existing = SkyblockGovernment.cachedGovernmentData.get(apiEndpoint);
-
         if (cached && existing?.isFresh()) {
             return existing;
         };
-        
-        const response = await axios.get<SkyblockGovernmentRawData>(apiEndpoint);
-        const currentSBDate: SBDate = new SBDate();
-        const expiredSBDate: SBDate = currentSBDate.month > 4 || (currentSBDate.month === 4 && currentSBDate.day >= 26)
-            ? {'year': currentSBDate.year + 1, 'month': 4, 'day': 26} 
-            : {'year': currentSBDate.year , 'month': 4, 'day': 26} // This is the date the elections end. (0-indexed)
 
-        const newData = new SkyblockGovernment(response.data, expiredSBDate, cached, apiEndpoint)
-
-        if (cached) {
-            SkyblockGovernment.cachedGovernmentData.set(apiEndpoint, newData);
+        const pending = SkyblockGovernment.pendingRequests.get(apiEndpoint);
+        if (pending) {
+            return pending;
         };
+        
+        const requestPromise = (async () => {
+            try {
+                const response = await axios.get<SkyblockGovernmentRawData>(apiEndpoint);
+                const currentSBDate: SBDate = new SBDate();
+                const expiredSBDate: SBDate = currentSBDate.month > 4 || (currentSBDate.month === 4 && currentSBDate.day >= 26)
+                    ? {'year': currentSBDate.year + 1, 'month': 4, 'day': 26} 
+                    : {'year': currentSBDate.year , 'month': 4, 'day': 26} // This is the date the elections end. (0-indexed)
 
-        return newData;
+                const newData = new SkyblockGovernment(response.data, expiredSBDate, cached, apiEndpoint)
+
+                if (cached) {
+                    SkyblockGovernment.cachedGovernmentData.set(apiEndpoint, newData);
+                };
+
+                return newData;
+            } finally {
+                SkyblockGovernment.pendingRequests.delete(apiEndpoint);
+            };
+        })();
+
+        SkyblockGovernment.pendingRequests.set(apiEndpoint, requestPromise);
+        return requestPromise;
     };
 
     public isFresh(): boolean {

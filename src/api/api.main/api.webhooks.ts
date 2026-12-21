@@ -19,8 +19,8 @@ const webhookQueue = new Queue('webhooks', {
     connection: queueConnection
 });
 
-export async function triggerWebhook(url: string, payload: Record<string, unknown>, token: string, eventId: string) {
-    await webhookQueue.add('send-event', { url, payload, token, eventId }, {
+export async function triggerWebhook(url: string, payload: Record<string, unknown>, token: string, eventId: string, rawIpAddress: string, rawIpFamily: number) {
+    await webhookQueue.add('send-event', { url, payload, token, eventId, rawIpAddress, rawIpFamily }, {
         attempts: 5,
         backoff: {
             type: 'exponential',
@@ -35,11 +35,11 @@ export async function triggerWebhook(url: string, payload: Record<string, unknow
 };
 
 export const worker = new Worker('webhooks', async (job) => {
-    const { url, payload, token, eventId } = job.data;
+    const { url, payload, token, eventId, rawIpAddress, rawIpFamily } = job.data;
     console.log(`[WORKER] Processing job ${job.id}`);
 
     try {
-        const response = await sendWebhook(url, payload, token, eventId);
+        const response = await sendWebhook(url, payload, token, eventId, rawIpAddress, rawIpFamily);
 
         if (response.status >= 200 && response.status < 300) {
             console.log(`[WORKER] Delivered job ${job.id}`);

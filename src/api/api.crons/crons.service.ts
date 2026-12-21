@@ -36,7 +36,7 @@ async function createWebHooks(body: Record<string, string>, targetEvent: SBEvent
     for (const user of users) {
         const eventId = `${targetEvent}:${date.year}:${date.month}:${date.day}:${user.id}`;
 
-        await triggerWebhook(user.endpoint, body, user.user_token, eventId);
+        await triggerWebhook(user.endpoint, body, user.user_token, eventId, user.rawIpAddress, user.rawIpFamily);
     };
 };
 

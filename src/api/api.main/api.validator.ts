@@ -1,9 +1,10 @@
 import https from 'node:https';
-import axios from 'axios';
+import axios, { type AxiosResponse } from 'axios';
+import { type LookupAddress } from 'node:dns';
 import { EndpointIpWebhookError, resolvePublicHost } from './api.lookup.ts';
 import crypto from 'node:crypto';
 
-export async function sendWebhook(urlString: string, payload: Record<string, unknown>, token: string, eventId: string) {
+export async function validate(urlString: string) {
     const url = new URL(urlString);
 
     if (url.protocol !== 'https:') {
@@ -21,7 +22,7 @@ export async function sendWebhook(urlString: string, payload: Record<string, unk
     const addresses = await resolvePublicHost(url.hostname);
     const selectedAddress = addresses[0];
 
-    const blockedIpsRaw: string = String(process.env.BLOCKED_IPS)
+    const blockedIpsRaw: string = String(process.env.BLOCKED_IPS);
 
     if (blockedIpsRaw && blockedIpsRaw.length > 0) {
         const blockedIps = blockedIpsRaw.split(',')
@@ -32,21 +33,30 @@ export async function sendWebhook(urlString: string, payload: Record<string, unk
         };
     };
 
-    const agent = new https.Agent({
+    return {LUPAddress: selectedAddress, url: url}
+};
+
+export const newAgent = (rawIpAddress: string, rawIpFamily: number) => {  
+    return new https.Agent({
         keepAlive: false,
 
         lookup: (_hostname, options, callback) => {
             if (options.all) {
-                callback(null, [selectedAddress!]);
+                callback(null, [{address: rawIpAddress, family: rawIpFamily}]);
             } else {
                 callback(
                     null,
-                    selectedAddress!.address,
-                    selectedAddress!.family,
+                    rawIpAddress,
+                    rawIpFamily,
                 );
             };
         },
-    });
+    });}
+
+export async function sendWebhook(urlString: string, payload: Record<string, unknown>, token: string, eventId: string, rawIpAddress: string, rawIpFamily: number): Promise<AxiosResponse> {
+    const url = new URL(urlString);
+
+    const agent = newAgent(rawIpAddress, rawIpFamily)
 
     const body = JSON.stringify(payload);
     const timestamp = Date.now();

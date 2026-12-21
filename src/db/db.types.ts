@@ -7,6 +7,9 @@ export interface UsersTable {
     user_token: string,
     endpoint: string,
     created_at: ColumnType<Date, string | undefined, never>,
+    verif: Generated<boolean>,
+    rawIpAddress: string,
+    rawIpFamily: number,
 };
 
 export interface SubsTable {
@@ -37,6 +40,9 @@ export async function up(db: Kysely<Database>): Promise<void> {
         .addColumn('user_token', 'varchar(255)', (col) => col.notNull().unique())
         .addColumn('endpoint', 'varchar(255)', (col) => col.notNull().unique())
         .addColumn('created_at', 'timestamptz', (col) => col.notNull().defaultTo(sql`now()`))
+        .addColumn('verif', 'boolean', (col) => col.notNull().defaultTo(false))
+        .addColumn('rawIpAddress', 'varchar', (col) => col.notNull())
+        .addColumn('rawIpFamily', 'integer', (col) => col.notNull())
         .execute();
 
     await db.schema
