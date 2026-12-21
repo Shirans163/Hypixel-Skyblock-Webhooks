@@ -24,6 +24,7 @@ export interface SubsTable {
     fishing: Generated<boolean>,
     extra: Generated<boolean>,
     stock: Generated<boolean>,
+    f_star: Generated<boolean>,
 };
 
 export interface Database {
@@ -59,6 +60,7 @@ export async function up(db: Kysely<Database>): Promise<void> {
         .addColumn('fishing', 'boolean', (col) => col.defaultTo(false).notNull())
         .addColumn('extra', 'boolean', (col) => col.defaultTo(false).notNull())
         .addColumn('stock', 'boolean', (col) => col.defaultTo(false).notNull())
+        .addColumn('f_star', 'boolean', (col) => col.defaultTo(false).notNull())
         .execute();
 };
 

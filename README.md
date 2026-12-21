@@ -44,6 +44,7 @@ Some planned features may take a while to implement. Contributions, suggestions,
 | Fishing Festival | Notifications about the Fishing Festival |
 | Extra Event | Notifications about the Extra Event |
 | Stock Exchange | Notifications about the Stock Exchange |
+| Cult of the Fallen Star | Notifications about the Cult of the Fallen Star |
 
 ## How It Works
 

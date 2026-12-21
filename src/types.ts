@@ -1,1 +1,1 @@
-export type SBEvents = 'dark_auction' | 'jacobs_farming_contest' | 'jerry_workshop' | 'jerry_season' | 'new_year' | 'spooky' | 'zoo' | 'fishing' | 'extra' | 'stock';
+export type SBEvents = 'dark_auction' | 'jacobs_farming_contest' | 'jerry_workshop' | 'jerry_season' | 'new_year' | 'spooky' | 'zoo' | 'fishing' | 'extra' | 'stock' | 'f_star';

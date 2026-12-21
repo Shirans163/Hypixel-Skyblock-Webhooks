@@ -19,6 +19,7 @@ const SBEventsList: InlineKeyboardButton[][] = [
     ['Fishing Festival', 'button-fishing'],
     ['Extra Event', 'button-extra'],
     ['Stock Exchange', 'button-stock'],
+    ['Cult of the Fallen star', 'button-f_star'],
     ['Cancel', 'button-cancel']
 ].map(([text, data]) => [InlineKeyboard.text(text!, data!)]);
 
@@ -177,5 +178,5 @@ If you're ready, send 'Yes' to receive your endpoint path, or 'No' to postpone v
         await ctx.reply('Your endpoint has been verified!');
     } catch (e) {
         await ctx.reply('An error occurred and verification failed.');
-    }
+    };
 };

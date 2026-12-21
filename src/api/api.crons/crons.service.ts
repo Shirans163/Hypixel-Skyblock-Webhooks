@@ -16,14 +16,15 @@ export const SB_DAY = 1200000;
 // The day and month indices are shifted down by 1 (0-indexed). This object stores not the dates of the events themselves, but the dates one day prior, for notification purposes.
 
 const uniqueEvents = {
-    jerryW: {month: [0], day: 30, perkName: null},
-    jerryS: {month: [1], day: 22, perkName: null},
-    newYear: {month: [1], day: 27, perkName: null},
-    spooky: {month: [9], day: 27, perkName: null},
-    zoo: {month: [4, 10], day: 30, perkName: null},
-    fishing: {month: [...Array(12).keys()], day: 30, perkName: 'Fishing Festival'},
-    extra: {month: [7], day: 20, perkName: 'Extra Event'},
-    stock: {month: [0, 1, 2, 3, 7, 8, 9, 10, 11], day: 25, perkName: 'Stock Exchange'},
+    jerryW: {month: [0], day: [30], perkName: null},
+    jerryS: {month: [1], day: [22], perkName: null},
+    newYear: {month: [1], day: [27], perkName: null},
+    spooky: {month: [9], day: [27], perkName: null},
+    zoo: {month: [4, 10], day: [30], perkName: null},
+    cult: {month: [...Array(12).keys()], day: [5, 12, 19, 26], perkName: null},
+    fishing: {month: [...Array(12).keys()], day: [30], perkName: 'Fishing Festival'},
+    extra: {month: [7], day: [20], perkName: 'Extra Event'},
+    stock: {month: [0, 1, 2, 3, 7, 8, 9, 10, 11], day: [25], perkName: 'Stock Exchange'},
 };
 
 // Helper functions for working with SkyBlock time and sending requests to BullMQ
@@ -72,7 +73,7 @@ export class SkyblockEventCron {
                 const date: SBDate = new SBDate();
 
                 if (uniqueEventName === undefined || uniqueEvents[uniqueEventName].perkName === null) {
-                    if ( uniqueEventName === undefined || (uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day) ) {
+                    if ( uniqueEventName === undefined || (uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day.includes(date.day)) ) {
                         await createWebHooks({
                             'type': type,
                             'eventId': `${dbEventName}:${date.year}:${date.month}:${date.day}`,
@@ -88,7 +89,7 @@ export class SkyblockEventCron {
 
                     if (this.government && this.government.data.mayor.perks.some((x) => x.name === uniqueEvents[uniqueEventName].perkName) 
                         || (this.government && this.government.data.mayor.minister.perk.minister && this.government.data.mayor.minister.perk.name === uniqueEvents[uniqueEventName].perkName)) {
-                        if ( uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day === date.day ) {
+                        if ( uniqueEvents[uniqueEventName].month.includes(date.month) && uniqueEvents[uniqueEventName].day.includes(date.day) ) {
                             await createWebHooks({
                                 'type': type,
                                 'eventId': `${dbEventName}:${date.year}:${date.month}:${date.day}`,
@@ -146,6 +147,8 @@ export const newYear: SkyblockEventCron = new SkyblockEventCron().createEventCro
 export const spookyFest: SkyblockEventCron = new SkyblockEventCron().createEventCron(['30 * * * *'], 'SPOOKY_FESTIVAL', 'spooky', 'A Spooky Festival is starting soon!', 'spooky');
 
 export const travZoo: SkyblockEventCron = new SkyblockEventCron().createEventCron(['50 * * * *'], 'ZOO', 'zoo', 'A Traveling Zoo is starting soon!', 'zoo');
+
+export const fallenStar: SkyblockEventCron = new SkyblockEventCron().createEventCron(['10 * * * *', '30 * * * *', '50 * * * *'], 'CULT_OF_THE_FALLEN_STAR', 'f_star', 'Cult of the Fallen Star is starting soon!', 'cult');
 
 // mayor events
 

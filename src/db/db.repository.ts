@@ -6,6 +6,8 @@ import type { SBEvents } from '../types.ts';
 
 export const dbUp = await up(dbPool)
 
+// In the next commit, I’ll add caching here, similar to what’s in hypixel.api.ts.
+
 export async function createUser(db = dbPool, telegramId: string, endpoint: string, rawIpAddress: string, rawIpFamily: number): Promise<Selectable<UsersTable>[]> {
     return await db
         .insertInto('users')
