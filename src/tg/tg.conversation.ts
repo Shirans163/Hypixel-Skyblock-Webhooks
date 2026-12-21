@@ -34,7 +34,7 @@ export async function fullCreateUserConversation( conversation: Conversation<MyC
 
         const endpoint = await conversation.waitFor('message:text')
 
-        await ctx.reply(`Your endpoint: ${endpoint.message.text} ? This action is irreversible. Enter ‘Yes’ to continue`)
+        await ctx.reply(`Your endpoint: \`\`\`${endpoint.message.text}\`\`\`? This action is irreversible\\. Enter ‘Yes’ to continue\\.`, { parse_mode: 'MarkdownV2' });
 
         const answer = await conversation.waitFor('message:text')
 
@@ -83,7 +83,7 @@ export async function subsViewConversation( conversation: Conversation<MyContext
 
         const dbRes = await conversation.external(() => updateSubsSchema(undefined, eventName, userId))
 
-        if ( dbRes[0] !== undefined ) {
+        if (dbRes[0]) {
             await ctx.reply(`The value has been changed to ${dbRes[0][eventName]}`)
         } else {
             await ctx.reply('You are not registered yet')
@@ -130,14 +130,14 @@ If you're ready, send 'Yes' to receive your endpoint path, or 'No' to postpone v
 
     const key = await conversation.external(() => crypto.randomBytes(32).toString('hex'));
 
-    await ctx.reply(`Your endpoint path: ${key}. Send 'Yes' once you have finished setting up the endpoint, or 'No' to cancel.`);
+    await ctx.reply(`Your endpoint path: \`\`\`${key}\`\`\`\\. Send 'Yes' once you have finished setting up the endpoint, or 'No' to cancel\\.`, { parse_mode: "MarkdownV2" });
 
     if (await enterYesOrNo(conversation, ctx) === false) return;
 
     const dbRes = await conversation.external(() => readUser(undefined, ctx.safeUserId))
 
     if (!dbRes[0]) {
-        await ctx.reply('Something went wrong, please try again later.')
+        await ctx.reply('You are not registered yet')
         throw new Error()
     };
 
