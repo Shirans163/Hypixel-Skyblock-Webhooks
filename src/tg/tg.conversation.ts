@@ -109,11 +109,11 @@ export async function verificationConversation(conversation: Conversation<MyCont
     if (!ctx.from) return;
     const userId = String(ctx.from.id)
 
-    await ctx.reply(`
-Verification is very simple \\- just follow these instructions:
+    await ctx.reply(
+`Verification is very simple \\- just follow these instructions:
 \\- Create an endpoint at the provided path on your server matching the domain you specified earlier \\(see the Express\\.js example below\\)\\.
 \\- Your endpoint should accept a GET request from our server and simply respond with status 200\\.
-That's it! Once everything is set up correctly, verification will complete and you'll be able to receive webhooks\\.
+That's it\\! Once everything is set up correctly, verification will complete and you'll be able to receive webhooks\\.
 \`\`\`js
 const app = express()
 
@@ -121,8 +121,9 @@ app.get('/841e9eadcca0661c2ad3440a6323f591ae593f67304a32f60b0a6b552e29fc7d', (re
     res.sendStatus(200);
 })
 \`\`\`
-If you're ready, send 'Yes' to receive your endpoint path, or 'No' to postpone verification\\.
-    `, { parse_mode: "MarkdownV2" });
+If you're ready, send 'Yes' to receive your endpoint path, or 'No' to postpone verification\\.`,
+{ parse_mode: "MarkdownV2" }
+    );
 
     if (await enterYesOrNo(conversation, ctx) === false) return;
 
