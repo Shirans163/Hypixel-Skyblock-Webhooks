@@ -1,5 +1,5 @@
 import cron, { type ScheduledTask } from 'node-cron';
-import { readUsers } from '../../db/db.repository.ts';
+import { database, readUsers } from '../../db/db.repository.ts';
 import { triggerWebhook } from '../api.main/api.webhooks.ts';
 import type { SBEvents } from '../../types.ts';
 import { SkyblockGovernment } from '../api.hypixel/hypixel.api.ts';
@@ -30,7 +30,7 @@ const uniqueEvents = {
 // Helper functions for working with SkyBlock time and sending requests to BullMQ
 
 async function createWebHooks(body: Record<string, string>, targetEvent: SBEvents, date: SBDate): Promise<void> {
-    const users = await readUsers(undefined, targetEvent);
+    const users = await database.readUsers(undefined, targetEvent);
 
     console.log(`[CRON] ${targetEvent}: found ${users.length} users`);
 

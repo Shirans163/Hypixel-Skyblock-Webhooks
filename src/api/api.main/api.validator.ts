@@ -51,7 +51,8 @@ export const newAgent = (rawIpAddress: string, rawIpFamily: number) => {
                 );
             };
         },
-    });}
+    });
+};
 
 export async function sendWebhook(urlString: string, payload: Record<string, unknown>, token: string, eventId: string, rawIpAddress: string, rawIpFamily: number): Promise<AxiosResponse> {
     const url = new URL(urlString);

@@ -6,8 +6,6 @@ import type { SBEvents } from '../types.ts';
 
 export const dbUp = await up(dbPool)
 
-// In the next commit, I’ll add caching here, similar to what’s in hypixel.api.ts.
-
 export async function createUser(db = dbPool, telegramId: string, endpoint: string, rawIpAddress: string, rawIpFamily: number): Promise<Selectable<UsersTable>[]> {
     return await db
         .insertInto('users')
@@ -103,4 +101,51 @@ export async function fullCreateUser(db = dbPool, telegramId: string, endpoint: 
             throw error
         };
     });
+};
+
+export class database {
+    private static readUsersPromise: Promise<Selectable<UsersTable>[]> | undefined
+    public static cachedData: Selectable<UsersTable>[] | undefined
+    
+    public static async readUsers(db = dbPool, targetEvent: SBEvents) {
+        if (database.cachedData) {
+            return database.cachedData
+        };
+
+        if (database.readUsersPromise) {
+            return database.readUsersPromise
+        };
+
+        const promise = (async () => {
+            try {
+                const res = await database.rawReadUsers(db, targetEvent);
+                database.cachedData = res;
+                return res
+            } finally {
+                database.readUsersPromise = undefined
+            };
+        })();
+
+        database.readUsersPromise = promise;
+        return promise;
+    };
+
+    public static async rawReadUsers(db = dbPool, targetEvent: SBEvents): Promise<Selectable<UsersTable>[]> {
+        return await db
+            .selectFrom('users')
+            .selectAll('users')
+            .innerJoin(
+                'subs',
+                'users.id',
+                'subs.user_id'
+            )
+            .where(`subs.${targetEvent}`, '=', true)
+            .where(`users.verif`, '=', true)
+            .execute();
+    };
+
+    public static async databaseDeco<T>(func: () => T): Promise<T> {
+        database.cachedData = undefined
+        return await func()
+    };
 };

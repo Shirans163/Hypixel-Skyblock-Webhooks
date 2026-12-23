@@ -2,7 +2,7 @@ import { InlineKeyboard } from "grammy";
 import type { InlineKeyboardButton } from "grammy/types";
 import crypto from 'node:crypto';
 import { type Conversation } from "@grammyjs/conversations";
-import { fullCreateUser, readUser, updateSubsSchema, verifUser } from "../db/db.repository.ts";
+import { database, fullCreateUser, readUser, updateSubsSchema, verifUser } from "../db/db.repository.ts";
 import { type SBEvents } from "../types.ts";
 import axios from 'axios';
 import type { MyContext } from "./tg.main.ts";
@@ -45,7 +45,7 @@ export async function fullCreateUserConversation( conversation: Conversation<MyC
 
                 const lupAddress = address.LUPAddress;
 
-                const key = await conversation.external(() => fullCreateUser(undefined, userId, endpoint.message.text, lupAddress.address, lupAddress.family));
+                const key = await conversation.external(() => database.databaseDeco(() => fullCreateUser(undefined, userId, endpoint.message.text, lupAddress.address, lupAddress.family)));
 
                 if (key !== undefined) {
                     await ctx.reply(`Your key: ${key}`)
@@ -81,7 +81,7 @@ export async function subsViewConversation( conversation: Conversation<MyContext
     } else {
         const eventName: SBEvents = response.callbackQuery.data.split('-')[1] as SBEvents
 
-        const dbRes = await conversation.external(() => updateSubsSchema(undefined, eventName, userId))
+        const dbRes = await conversation.external(() => database.databaseDeco(() => updateSubsSchema(undefined, eventName, userId)))
 
         if (dbRes[0]) {
             await ctx.reply(`The value has been changed to ${dbRes[0][eventName]}`)
