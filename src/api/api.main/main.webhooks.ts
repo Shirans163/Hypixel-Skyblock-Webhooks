@@ -1,8 +1,8 @@
 import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { AxiosError } from 'axios';
-import { sendWebhook } from './api.validator.ts';
-import { EndpointIpWebhookError } from './api.lookup.ts';
+import { sendWebhook } from './main.validator.ts';
+import { EndpointIpWebhookError } from './main.lookup.ts';
 
 const queueConnection = new Redis({
     host: 'localhost',

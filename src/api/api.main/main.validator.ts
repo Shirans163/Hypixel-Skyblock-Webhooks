@@ -1,7 +1,7 @@
 import https from 'node:https';
 import axios, { type AxiosResponse } from 'axios';
 import { type LookupAddress } from 'node:dns';
-import { EndpointIpWebhookError, resolvePublicHost } from './api.lookup.ts';
+import { EndpointIpWebhookError, resolvePublicHost } from './main.lookup.ts';
 import crypto from 'node:crypto';
 
 export async function validate(urlString: string) {

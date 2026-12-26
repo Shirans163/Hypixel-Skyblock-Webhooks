@@ -1,6 +1,6 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import { database, readUsers } from '../../db/db.repository.ts';
-import { triggerWebhook } from '../api.main/api.webhooks.ts';
+import { triggerWebhook } from '../api.main/main.webhooks.ts';
 import type { SBEvents } from '../../types.ts';
 import { SkyblockGovernment } from '../api.hypixel/hypixel.api.ts';
 

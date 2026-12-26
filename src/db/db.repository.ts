@@ -103,6 +103,21 @@ export async function fullCreateUser(db = dbPool, telegramId: string, endpoint: 
     });
 };
 
+export async function redefineEndpoint(db = dbPool, telegramId: string, endpoint: string, rawIpAddress: string, rawIpFamily: number): Promise<Selectable<UsersTable>[]> {
+    return await db
+        .updateTable('users')
+        .set({ 
+            verif: false, 
+            user_token: crypto.randomBytes(32).toString('hex'),
+            endpoint: endpoint,
+            rawIpAddress: rawIpAddress,
+            rawIpFamily: rawIpFamily,  
+        })
+        .where('telegram_id', '=', telegramId)
+        .returningAll('users')
+        .execute()
+};
+
 export class database {
     private static readUsersPromise: Promise<Selectable<UsersTable>[]> | undefined
     public static cachedData: Selectable<UsersTable>[] | undefined
